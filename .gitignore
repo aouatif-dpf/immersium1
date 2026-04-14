@@ -1,0 +1,16 @@
+﻿.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+static/images/*
+static/videos/*
+static/audio/*
+static/generated/*
+!static/images/.gitkeep
+!static/videos/.gitkeep
+!static/audio/.gitkeep
+!static/generated/.gitkeep
+.vscode/
+.DS_Store
+*.log

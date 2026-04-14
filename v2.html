@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>ImmerSlide Viewer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#1a1a2e;overflow:hidden;height:100vh;width:100vw;font-family:Arial,sans-serif;color:#fff}
+#c{display:block;width:100%;height:100%}
+
+/* HUD */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px 20px}
+#top{display:flex;align-items:center;justify-content:space-between}
+#logo{font-size:11px;letter-spacing:4px;color:#01987d;font-family:monospace}
+#ti{flex:1;text-align:center}
+#t1{font-size:12px;letter-spacing:2px;color:rgba(255,255,255,.85);display:block;font-family:monospace}
+#t2{font-size:10px;color:rgba(255,255,255,.3);margin-top:2px;display:block}
+#cnt{font-size:10px;letter-spacing:3px;color:rgba(255,255,255,.3);font-family:monospace}
+#bot{display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:all}
+.nb{background:rgba(5,10,20,.9);border:1px solid rgba(1,152,125,.25);color:#01987d;font-family:monospace;font-size:10px;letter-spacing:2px;padding:8px 22px;cursor:pointer;border-radius:2px;transition:background .2s}
+.nb:hover{background:rgba(1,152,125,.12)}
+#dots{display:flex;gap:5px;align-items:center}
+.d{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.15);cursor:pointer;pointer-events:all;transition:all .3s}
+.d.on{background:#01987d;width:18px;border-radius:2px}
+
+/* Upload */
+#up{position:fixed;inset:0;z-index:20;background:#1a1a2e;display:flex;align-items:center;justify-content:center}
+#card{background:rgba(5,10,20,.95);border:1px solid rgba(1,152,125,.15);border-radius:8px;padding:32px 36px;text-align:center;min-width:400px;max-width:480px}
+#card h1{font-family:monospace;font-size:15px;letter-spacing:5px;color:#01987d;margin-bottom:18px}
+#tabs{display:flex;gap:0;margin-bottom:20px;border:1px solid rgba(1,152,125,.2);border-radius:4px;overflow:hidden}
+.tab{flex:1;padding:9px;font-family:monospace;font-size:10px;letter-spacing:2px;cursor:pointer;background:transparent;border:none;color:rgba(255,255,255,.35);transition:all .2s;text-transform:uppercase}
+.tab.on{background:rgba(1,152,125,.15);color:#01987d}
+.tab:hover{color:#01987d}
+#pane-json{display:block}
+#pane-video{display:none}
+.dz{border:2px dashed rgba(1,152,125,.2);border-radius:6px;padding:22px 16px;cursor:pointer;margin-bottom:10px;transition:all .3s;text-align:center}
+.dz:hover,.dz.ov{border-color:#01987d;background:rgba(1,152,125,.04)}
+.dz span{font-size:11px;color:rgba(255,255,255,.35);line-height:1.9;display:block}
+.dz .ico{font-size:22px;margin-bottom:6px;display:block}
+.dz.ok{border-color:#01987d;background:rgba(1,152,125,.08)}
+.dz.ok span{color:#01987d}
+.bp{background:linear-gradient(135deg,#01987d,#7c3aed);border:none;color:#fff;font-family:monospace;font-size:10px;font-weight:bold;letter-spacing:3px;padding:11px 24px;cursor:pointer;border-radius:2px;width:100%;margin-top:6px}
+.bp:hover{opacity:.88}
+.bp:disabled{opacity:.35;cursor:not-allowed}
+#vid-zones{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.vz{border:2px dashed rgba(1,152,125,.18);border-radius:4px;padding:12px 6px;cursor:pointer;text-align:center;transition:all .2s}
+.vz:hover,.vz.ov{border-color:#01987d;background:rgba(1,152,125,.05)}
+.vz.ok{border-color:#01987d;background:rgba(1,152,125,.1)}
+.vz .vlabel{font-family:monospace;font-size:9px;letter-spacing:2px;color:#01987d;margin-bottom:4px;display:block}
+.vz .vname{font-size:9px;color:rgba(255,255,255,.4);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vz .vico{font-size:18px;display:block;margin-bottom:4px}
+#vid-bar{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:15;display:none;gap:10px;align-items:center;background:rgba(5,10,20,.92);border:1px solid rgba(1,152,125,.2);border-radius:4px;padding:8px 16px;pointer-events:all}
+#vid-bar.on{display:flex}
+.vc{background:none;border:1px solid rgba(1,152,125,.3);color:#01987d;font-family:monospace;font-size:11px;padding:5px 14px;cursor:pointer;border-radius:2px;transition:all .2s}
+.vc:hover{background:rgba(1,152,125,.12)}
+#vprog{width:160px;accent-color:#01987d;cursor:pointer}
+#vtime{font-family:monospace;font-size:9px;color:rgba(255,255,255,.35);min-width:72px;text-align:center}
+#vvol{width:56px;accent-color:#01987d;cursor:pointer}
+.vcl{font-family:monospace;font-size:9px;color:rgba(255,255,255,.2);letter-spacing:1px}
+
+/* Loading */
+#ld{position:fixed;inset:0;z-index:30;background:#1a1a2e;display:none;align-items:center;justify-content:center;gap:14px;flex-direction:column}
+.sp{width:30px;height:30px;border:2px solid rgba(1,152,125,.1);border-top-color:#01987d;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#hint{position:fixed;bottom:16px;left:16px;font-size:9px;color:rgba(255,255,255,.12);font-family:monospace;z-index:10;pointer-events:none}
+
+/* ── Overlay écran agrandi ── */
+#zoom-overlay{
+  position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.92);
+  display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;
+}
+#zoom-overlay.on{display:flex;}
+#zoom-canvas{
+  max-width:96vw;max-height:88vh;
+  border:2px solid rgba(1,152,125,0.4);
+  border-radius:4px;
+  image-rendering:high-quality;
+  box-shadow:0 0 60px rgba(1,152,125,0.15);
+}
+#zoom-label{
+  font-family:monospace;font-size:10px;letter-spacing:3px;
+  color:rgba(1,152,125,0.7);text-transform:uppercase;
+}
+#zoom-close{
+  font-family:monospace;font-size:9px;letter-spacing:2px;
+  color:rgba(255,255,255,.3);cursor:pointer;padding:6px 16px;
+  border:1px solid rgba(255,255,255,.1);border-radius:2px;
+}
+#zoom-close:hover{color:#01987d;border-color:#01987d;}
+#zoom-hint{
+  font-family:monospace;font-size:9px;color:rgba(255,255,255,.15);letter-spacing:1px;
+}
+/* Curseur pointer sur les écrans Three.js */
+#c{cursor:pointer;}
+</style>
+</head>
+<body>
+
+<!-- Canvas Three.js -->
+<canvas id="c"></canvas>
+
+<!-- Upload -->
+<div id="up">
+  <div id="card">
+    <h1>ImmerSlide</h1>
+
+    <!-- Onglets -->
+    <div id="tabs">
+      <button class="tab on" id="tab-json">&#128193; Presentation JSON</button>
+      <button class="tab" id="tab-video">&#127909; Video 3 ecrans</button>
+    </div>
+
+    <!-- Pane JSON -->
+    <div id="pane-json">
+      <div class="dz" id="dz-json">
+        <span class="ico">&#128193;</span>
+        <span>Glisser votre JSON ImmerSlide ici<br>ou cliquer pour parcourir</span>
+      </div>
+      <button class="bp" id="db">&#9654; Demo</button>
+    </div>
+
+    <!-- Pane Video -->
+    <div id="pane-video">
+      <div style="font-size:11px;color:rgba(255,255,255,.35);margin-bottom:12px;line-height:1.7">
+        Uploadez les 3 crops de votre video panoramique.<br>
+        Ils seront joues simultanement sur les 3 ecrans.
+      </div>
+      <div id="vid-zones">
+        <div class="vz" id="vz-left">
+          <span class="vico">&#127909;</span>
+          <span class="vlabel">GAUCHE</span>
+          <span class="vname" id="vn-left">left.mp4</span>
+        </div>
+        <div class="vz" id="vz-center">
+          <span class="vico">&#127909;</span>
+          <span class="vlabel">CENTRE</span>
+          <span class="vname" id="vn-center">center.mp4</span>
+        </div>
+        <div class="vz" id="vz-right">
+          <span class="vico">&#127909;</span>
+          <span class="vlabel">DROIT</span>
+          <span class="vname" id="vn-right">right.mp4</span>
+        </div>
+      </div>
+      <button class="bp" id="btn-play-vids" disabled>
+        &#9654; Lancer les 3 videos
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Barre de controle video -->
+<div id="vid-bar">
+  <span class="vcl">VIDEO</span>
+  <button class="vc" id="btn-playpause">&#9646;&#9646;</button>
+  <input type="range" id="vprog" min="0" max="100" value="0" step="0.1">
+  <span id="vtime">0:00 / 0:00</span>
+  <span class="vcl">VOL</span>
+  <input type="range" id="vvol" min="0" max="100" value="80">
+  <button class="vc" id="btn-stop">&#9632;</button>
+</div>
+
+<div id="ld"><div class="sp"></div></div>
+
+<div id="hud" style="display:none">
+  <div id="top">
+    <div id="logo">IMMERSLIDE</div>
+    <div id="ti"><span id="t1">---</span><span id="t2"></span></div>
+    <div id="cnt">01/01</div>
+  </div>
+  <div id="bot">
+    <button class="nb" id="pb">&larr; Prec</button>
+    <div id="dots"></div>
+    <button class="nb" id="nb2">Suiv &rarr;</button>
+  </div>
+</div>
+
+<div id="hint">← → naviguer | double-clic: agrandir | drag: tourner | F: plein ecran</div>
+
+
+<!-- Overlay zoom écran -->
+<div id="zoom-overlay">
+  <div id="zoom-label">ECRAN ---</div>
+  <canvas id="zoom-canvas"></canvas>
+  <div style="display:flex;gap:16px;align-items:center">
+    <div id="zoom-close" id="btn-close-zoom">&#x2715; Fermer</div>
+    <div id="zoom-hint">Double-clic ou Echap pour fermer</div>
+  </div>
+</div>
+
+<!-- Three.js r128 + OrbitControls depuis CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════
+// OrbitControls r128 — inline (car pas dispo sur cdnjs séparé)
+// ═══════════════════════════════════════════════════════════
+(function(){
+THREE.OrbitControls=function(camera,domElement){
+  var scope=this;
+  this.camera=camera;
+  this.domElement=domElement||document;
+  this.enabled=true;
+  this.target=new THREE.Vector3();
+  this.minDistance=0; this.maxDistance=Infinity;
+  this.minPolarAngle=0; this.maxPolarAngle=Math.PI;
+  this.minAzimuthAngle=-Infinity; this.maxAzimuthAngle=Infinity;
+  this.enableDamping=false; this.dampingFactor=0.05;
+  this.enableZoom=true; this.zoomSpeed=1.0;
+  this.enableRotate=true; this.rotateSpeed=1.0;
+  this.enablePan=true; this.panSpeed=1.0;
+
+  var spherical=new THREE.Spherical();
+  var sphericalDelta=new THREE.Spherical();
+  var scale=1;
+  var panOffset=new THREE.Vector3();
+  var rotateStart=new THREE.Vector2();
+  var rotateEnd=new THREE.Vector2();
+  var rotateDelta=new THREE.Vector2();
+  var STATE={NONE:-1,ROTATE:0,DOLLY:1,PAN:2};
+  var state=STATE.NONE;
+
+  function getZoomScale(){return Math.pow(0.95,scope.zoomSpeed);}
+
+  function rotateLeft(angle){sphericalDelta.theta-=angle;}
+  function rotateUp(angle){sphericalDelta.phi-=angle;}
+
+  var v=new THREE.Vector3();
+  function panLeft(distance,m){
+    v.setFromMatrixColumn(m,0); v.multiplyScalar(-distance);
+    panOffset.add(v);
+  }
+  function panUp(distance,m){
+    v.setFromMatrixColumn(m,1); v.multiplyScalar(distance);
+    panOffset.add(v);
+  }
+  function pan(deltaX,deltaY){
+    var el=scope.domElement===document?scope.domElement.body:scope.domElement;
+    if(camera.isPerspectiveCamera){
+      var pos=camera.position;
+      var targetDist=pos.clone().sub(scope.target).length();
+      targetDist*=Math.tan((camera.fov/2)*Math.PI/180);
+      panLeft(2*deltaX*targetDist/el.clientHeight,camera.matrix);
+      panUp(2*deltaY*targetDist/el.clientHeight,camera.matrix);
+    }
+  }
+
+  this.update=function(){
+    var offset=new THREE.Vector3();
+    var quat=new THREE.Quaternion().setFromUnitVectors(camera.up,new THREE.Vector3(0,1,0));
+    var quatInverse=quat.clone().invert();
+    var lastPos=new THREE.Vector3();
+    var lastQuat=new THREE.Quaternion();
+    return function update(){
+      var position=scope.camera.position;
+      offset.copy(position).sub(scope.target);
+      offset.applyQuaternion(quat);
+      spherical.setFromVector3(offset);
+      if(scope.enableDamping){
+        spherical.theta+=sphericalDelta.theta*scope.dampingFactor;
+        spherical.phi+=sphericalDelta.phi*scope.dampingFactor;
+      } else {
+        spherical.theta+=sphericalDelta.theta;
+        spherical.phi+=sphericalDelta.phi;
+      }
+      spherical.theta=Math.max(scope.minAzimuthAngle,Math.min(scope.maxAzimuthAngle,spherical.theta));
+      spherical.phi=Math.max(scope.minPolarAngle,Math.min(scope.maxPolarAngle,spherical.phi));
+      spherical.phi=Math.max(0.000001,Math.min(Math.PI-0.000001,spherical.phi));
+      spherical.radius*=scale;
+      spherical.radius=Math.max(scope.minDistance,Math.min(scope.maxDistance,spherical.radius));
+      scope.target.addScaledVector(panOffset,scope.enableDamping?scope.dampingFactor:1);
+      offset.setFromSpherical(spherical);
+      offset.applyQuaternion(quatInverse);
+      position.copy(scope.target).add(offset);
+      scope.camera.lookAt(scope.target);
+      if(scope.enableDamping){sphericalDelta.theta*=(1-scope.dampingFactor);sphericalDelta.phi*=(1-scope.dampingFactor);panOffset.multiplyScalar(1-scope.dampingFactor);}
+      else{sphericalDelta.set(0,0,0);panOffset.set(0,0,0);}
+      scale=1;
+      return false;
+    };
+  }();
+
+  function onMouseDown(e){
+    if(!scope.enabled)return;
+    if(e.button===0){state=STATE.ROTATE;rotateStart.set(e.clientX,e.clientY);}
+    else if(e.button===2){state=STATE.PAN;}
+    document.addEventListener('mousemove',onMouseMove);
+    document.addEventListener('mouseup',onMouseUp);
+  }
+  function onMouseMove(e){
+    if(!scope.enabled)return;
+    if(state===STATE.ROTATE){
+      rotateEnd.set(e.clientX,e.clientY);
+      rotateDelta.subVectors(rotateEnd,rotateStart).multiplyScalar(scope.rotateSpeed);
+      var el=scope.domElement===document?scope.domElement.body:scope.domElement;
+      rotateLeft(2*Math.PI*rotateDelta.x/el.clientHeight);
+      rotateUp(2*Math.PI*rotateDelta.y/el.clientHeight);
+      rotateStart.copy(rotateEnd);
+      scope.update();
+    } else if(state===STATE.PAN){
+      // pan simplifié
+    }
+  }
+  function onMouseUp(){state=STATE.NONE;document.removeEventListener('mousemove',onMouseMove);document.removeEventListener('mouseup',onMouseUp);}
+  function onWheel(e){
+    e.preventDefault();
+    if(e.deltaY<0) scale/=getZoomScale(); else scale*=getZoomScale();
+    scope.update();
+  }
+  function onTouchStart(e){if(e.touches.length===1){state=STATE.ROTATE;rotateStart.set(e.touches[0].pageX,e.touches[0].pageY);}}
+  function onTouchMove(e){
+    if(e.touches.length===1&&state===STATE.ROTATE){
+      rotateEnd.set(e.touches[0].pageX,e.touches[0].pageY);
+      rotateDelta.subVectors(rotateEnd,rotateStart).multiplyScalar(scope.rotateSpeed);
+      var el=scope.domElement===document?scope.domElement.body:scope.domElement;
+      rotateLeft(2*Math.PI*rotateDelta.x/el.clientHeight);
+      rotateUp(2*Math.PI*rotateDelta.y/el.clientHeight);
+      rotateStart.copy(rotateEnd);
+      scope.update();
+    }
+  }
+  function onTouchEnd(){state=STATE.NONE;}
+
+  domElement.addEventListener('mousedown',onMouseDown);
+  domElement.addEventListener('wheel',onWheel,{passive:false});
+  domElement.addEventListener('touchstart',onTouchStart);
+  domElement.addEventListener('touchmove',onTouchMove);
+  domElement.addEventListener('touchend',onTouchEnd);
+
+  this.dispose=function(){
+    domElement.removeEventListener('mousedown',onMouseDown);
+    domElement.removeEventListener('wheel',onWheel);
+  };
+
+  // Init
+  offset=new THREE.Vector3();
+  var quat2=new THREE.Quaternion().setFromUnitVectors(camera.up,new THREE.Vector3(0,1,0));
+  offset.copy(camera.position).sub(this.target);
+  offset.applyQuaternion(quat2);
+  spherical.setFromVector3(offset);
+  this.update();
+};
+})();
+
+// ═══════════════════════════════════════════════════════════
+// CANVAS SIZES — identiques au renderer Angular
+// Taille logique Angular × devicePixelRatio pour netteté
+// ═══════════════════════════════════════════════════════════
+var DPR = Math.min(window.devicePixelRatio || 1, 2);
+var CSIZES = {
+  left:   { W: Math.round(512  * DPR * 2), H: Math.round(288  * DPR * 2) },
+  center: { W: Math.round(1024 * DPR * 2), H: Math.round(576  * DPR * 2) },
+  right:  { W: Math.round(512  * DPR * 2), H: Math.round(288  * DPR * 2) }
+};
+
+// ═══════════════════════════════════════════════════════════
+// SCÈNE THREE.JS — identique à immersive-scene.service.ts
+// ═══════════════════════════════════════════════════════════
+var renderer, scene, camera, controls;
+var SCREENS = {};   // {left,center,right} -> {mesh, canvas, ctx, tex}
+var slides = [], idx = 0;
+var imgCache = {}, vidCache = {};
+var activeVids = [], vidLoopId = null;
+var maxAni = 1;
+
+function initScene() {
+  var cv = document.getElementById('c');
+
+  // ── initRenderer ──
+  renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(cv.clientWidth, cv.clientHeight, false);
+  renderer.shadowMap.enabled = true;
+  maxAni = renderer.capabilities.getMaxAnisotropy();
+
+  // ── initCamera ──
+  // PerspectiveCamera(60, aspect, 0.2, 100) pos(0,0.6,8.5) lookAt(0,0,0)
+  camera = new THREE.PerspectiveCamera(60, cv.clientWidth/cv.clientHeight, 0.2, 100);
+  camera.position.set(0, 0.6, 8.5);
+  camera.lookAt(0, 0, 0);
+
+  // ── initLights ──
+  // scene.background = #1a1a2e
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1a1a2e);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+  var dir = new THREE.DirectionalLight(0xffffff, 0.8);
+  dir.position.set(0, 5, 5); dir.castShadow = true; scene.add(dir);
+  var back = new THREE.PointLight(0x01987d, 0.4, 12);
+  back.position.set(0, 2, -4); scene.add(back);
+
+  // ── initEnvironment ──
+  initEnvironment();
+
+  // ── initScreens ──
+  initScreens();
+
+  // ── initOrbitControls ──
+  // minDist=3, maxDist=12, minPolar=PI/6, maxPolar=PI/1.8
+  // minAzimuth=-PI/3, maxAzimuth=PI/3, damping=true, factor=0.07, target=(0,0,-1)
+  controls = new THREE.OrbitControls(camera, cv);
+  controls.minDistance = 3;
+  controls.maxDistance = 12;
+  controls.minPolarAngle = Math.PI / 6;
+  controls.maxPolarAngle = Math.PI / 1.8;
+  controls.minAzimuthAngle = -Math.PI / 3;
+  controls.maxAzimuthAngle =  Math.PI / 3;
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.target.set(0, 0, -1);
+  controls.update();
+
+  // ── watchResize ──
+  var ro = new ResizeObserver(function(){
+    renderer.setSize(cv.clientWidth, cv.clientHeight, false);
+    camera.aspect = cv.clientWidth / cv.clientHeight;
+    camera.updateProjectionMatrix();
+  });
+  ro.observe(cv.parentElement || cv);
+
+  // ── Keyboard ──
+  window.addEventListener('keydown', function(e) {
+    if(e.key==='ArrowRight'||e.key===' ') nextSlide();
+    else if(e.key==='ArrowLeft') prevSlide();
+    else if(e.key==='f'||e.key==='F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+
+  // ── Boutons navigation (upload géré dans window.load) ──
+  document.getElementById('nb2').onclick = function(){ nextSlide(); };
+  document.getElementById('pb').onclick  = function(){ prevSlide(); };
+  document.getElementById('db').onclick  = function(){ loadDemo(); };
+
+  // ── animate ──
+  (function animate(){
+    requestAnimationFrame(animate);
+    controls.update(); // damping
+    // Keep textures live — identique au service Angular
+    ['left','center','right'].forEach(function(k){
+      var mat = SCREENS[k].mesh.material;
+      if(mat.map) mat.map.needsUpdate = true;
+    });
+    renderer.render(scene, camera);
+  })();
+}
+
+function initEnvironment() {
+  // Sol — PlaneGeometry(20,20) color#2a2a3e roughness.9 pos(0,-2.5,0) rotX=-PI/2
+  var floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 20),
+    new THREE.MeshStandardMaterial({ color: 0x2a2a3e, roughness: 0.9 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -2.5;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Plafond — PlaneGeometry(20,20) color#ffffff pos(0,4,0) rotX=PI/2
+  var ceil = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 20),
+    new THREE.MeshStandardMaterial({ color: 0xffffff })
+  );
+  ceil.rotation.x = Math.PI / 2;
+  ceil.position.y = 4;
+  scene.add(ceil);
+
+  // Mur arrière — PlaneGeometry(20,10) color#7b7b85 pos(0,1,-7)
+  var wall = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 10),
+    new THREE.MeshStandardMaterial({ color: 0x7b7b85 })
+  );
+  wall.position.set(0, 1, -7);
+  scene.add(wall);
+
+  // Podium — BoxGeometry(18,0.15,8) color#e2ebe3 pos(0,-2.4,-2)
+  var podium = new THREE.Mesh(
+    new THREE.BoxGeometry(18, 0.15, 8),
+    new THREE.MeshStandardMaterial({ color: 0xe2ebe3, roughness: 0.8 })
+  );
+  podium.position.set(0, -2.4, -2);
+  podium.receiveShadow = true;
+  scene.add(podium);
+
+  // Anneau — RingGeometry(1,1.3,64) color#01987d opacity.4 pos(0,-2.3,1.5) rotX=-PI/2
+  var ring = new THREE.Mesh(
+    new THREE.RingGeometry(1.0, 1.3, 64),
+    new THREE.MeshStandardMaterial({ color: 0x01987d, side: THREE.DoubleSide, transparent: true, opacity: 0.4 })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(0, -2.3, 1.5);
+  scene.add(ring);
+}
+
+function initScreens() {
+  // CENTER — PlaneGeometry(8,4.5) pos(0,0.5,-2.9) rotY=0
+  // LEFT   — PlaneGeometry(5,4.5) pos(-5.7,0.5,-1) rotY=PI/3.6
+  // RIGHT  — PlaneGeometry(5,4.5) pos(5.7,0.5,-1) rotY=-PI/3.6
+  // MeshBasicMaterial — non affecté par lumières
+  // Positions calculées pour que les écrans se touchent exactement
+  // bord droit LEFT = bord gauche CENTER, idem pour RIGHT
+  var defs = {
+    center: { geom: new THREE.PlaneGeometry(8,   4.5), px:  0,      py: 0.5, pz: -2.9,   ry: 0 },
+    left:   { geom: new THREE.PlaneGeometry(5,   4.5), px: -5.607,  py: 0.5, pz: -0.985, ry:  Math.PI/3.6 },
+    right:  { geom: new THREE.PlaneGeometry(5,   4.5), px:  5.607,  py: 0.5, pz: -0.985, ry: -Math.PI/3.6 }
+  };
+
+  ['left','center','right'].forEach(function(k) {
+    var d = defs[k];
+    var sz = CSIZES[k];
+
+    // Canvas haute résolution pour texture nette
+    var cv = document.createElement('canvas');
+    cv.width  = sz.W;
+    cv.height = sz.H;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#111133';
+    ctx.fillRect(0, 0, sz.W, sz.H);
+
+    // Texture avec anisotropie max
+    var tex = new THREE.CanvasTexture(cv);
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.anisotropy = maxAni;
+    tex.generateMipmaps = true;
+
+    // Mesh — MeshBasicMaterial (identique au service Angular)
+    var mesh = new THREE.Mesh(d.geom, new THREE.MeshBasicMaterial({ color: 0x111133 }));
+    mesh.position.set(d.px, d.py, d.pz);
+    mesh.rotation.y = d.ry;
+    scene.add(mesh);
+
+    // Appliquer texture — identique à updateScreenTexture()
+    mesh.material.map = tex;
+    mesh.material.color.setHex(0xffffff);
+    mesh.material.needsUpdate = true;
+
+    SCREENS[k] = { mesh: mesh, cv: cv, ctx: ctx, tex: tex };
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// updateScreenTexture — identique au service Angular
+// ═══════════════════════════════════════════════════════════
+function updateScreenTexture(key, htmlCanvas) {
+  var s = SCREENS[key];
+  if(!s) return;
+  var mat = s.mesh.material;
+  var tex = new THREE.CanvasTexture(htmlCanvas);
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = maxAni;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  if(mat.map) mat.map.dispose();
+  mat.map = tex;
+  mat.color.setHex(0xffffff);
+  mat.needsUpdate = true;
+  s.tex = tex;
+}
+
+// ═══════════════════════════════════════════════════════════
+// applyVideoTextures — identique au service Angular
+// ═══════════════════════════════════════════════════════════
+function applyVideoTextures(urls) {
+  clearVideoTextures();
+  ['left','center','right'].forEach(function(k) {
+    var s = SCREENS[k];
+    var url = resolveUrl(urls[k]);
+    if(!url) return;
+    var video = document.createElement('video');
+    video.src = url; video.crossOrigin='anonymous'; video.loop=true;
+    video.muted=true; video.autoplay=true; video.playsInline=true; video.preload='auto';
+    var tex = new THREE.VideoTexture(video);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    var mat = s.mesh.material;
+    if(mat.map) mat.map.dispose();
+    mat.map = tex; mat.color.setHex(0xffffff); mat.needsUpdate = true;
+    video.play().catch(function(){});
+    activeVids.push({ video: video, tex: tex });
+  });
+}
+
+function clearVideoTextures() {
+  activeVids.forEach(function(v) {
+    v.video.pause(); v.video.removeAttribute('src'); v.video.load();
+    v.tex.dispose();
+  });
+  activeVids = [];
+  ['left','center','right'].forEach(function(k) {
+    var mat = SCREENS[k].mesh.material;
+    if(mat.map && mat.map.isVideoTexture) { mat.map = null; mat.needsUpdate = true; }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDU CANVAS — identique à paintElements() renderer Angular
+// ═══════════════════════════════════════════════════════════
+function paintScreen(key, screenData) {
+  var s   = SCREENS[key];
+  var ctx = s.ctx;
+  var W   = CSIZES[key].W;
+  var H   = CSIZES[key].H;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // setBackgroundColor — identique Angular
+  ctx.fillStyle = (screenData && screenData.backgroundColor) ? screenData.backgroundColor : '#111133';
+  ctx.fillRect(0, 0, W, H);
+
+  if(!screenData || !screenData.elements || !screenData.elements.length) {
+    updateScreenTexture(key, s.cv); return;
+  }
+
+  // Trier par order — identique Angular
+  var els = screenData.elements.slice().sort(function(a,b){ return (a.order||0)-(b.order||0); });
+
+  var texts=[], imgs=[], vids=[];
+  els.forEach(function(e) {
+    if(isVideoEl(e)) vids.push(e);
+    else if(isImageEl(e)) imgs.push(e);
+    else if(isTextEl(e)) texts.push(e);
+  });
+
+  // 1. Textes synchrone — identique Angular addText()
+  texts.forEach(function(el) {
+    if(!el.content || !el.content.trim()) return;
+    var x = el.positionX * W;
+    var y = el.positionY * H;
+    var w = el.width     * W;
+
+    // font_size × DPR×2 car canvas est DPR×2 plus grand que Angular
+    var fs = Math.max(Math.round((el.font_size||16) * DPR * 2), 12);
+    fs = Math.min(fs, key==='center' ? 180 : 110);
+
+    var fam = (el.font_family || 'Arial').replace(/\s*Bold$/i, '');
+    var bold   = el.bold   ? 'bold '   : '';
+    var italic = el.italic ? 'italic ' : '';
+
+    ctx.font        = italic + bold + fs + 'px \'' + fam + '\', Arial, sans-serif';
+    ctx.fillStyle   = fixColor(el.font_color || '#ffffff');
+    ctx.textAlign   = 'left';
+    ctx.textBaseline = 'top';
+
+    wrapText(ctx, el.content, x, y, w, fs * 1.35);
+  });
+
+  // 2. Images + vidéos async — identique Angular doneOne()
+  var pending = imgs.length + vids.length;
+  if(!pending) { updateScreenTexture(key, s.cv); return; }
+
+  var done = 0;
+  function doneOne() {
+    done++;
+    if(done === pending) updateScreenTexture(key, s.cv);
+  }
+
+  imgs.forEach(function(el) {
+    var x=el.positionX*W, y=el.positionY*H, w=el.width*W, h=el.height*H;
+    loadImgFallback(resolveImageCandidates(el), function(img) {
+      if(img) {
+        ctx.drawImage(img, x, y, w, h);
+      } else {
+        // addVideoFallback style
+        ctx.fillStyle='rgba(17,17,51,.8)'; ctx.fillRect(x,y,w,h);
+        ctx.strokeStyle='rgba(1,152,125,.3)'; ctx.lineWidth=2; ctx.strokeRect(x,y,w,h);
+        ctx.fillStyle='rgba(1,152,125,.4)'; ctx.font='22px Arial'; ctx.textAlign='center';
+        ctx.fillText('[ '+(el.image_filename||'IMG')+' ]', x+w/2, y+h/2);
+        ctx.textAlign='left';
+      }
+      doneOne();
+    });
+  });
+
+  vids.forEach(function(el) {
+    var x=el.positionX*W, y=el.positionY*H, w=el.width*W, h=el.height*H;
+    var url = resolveVideoUrl(el);
+    if(!url){ doneOne(); return; }
+    getOrCreateVideo(url, function(vid) {
+      if(!vid.videoWidth){ doneOne(); return; }
+      // cropStartX / cropEndX — identique Angular
+      var cs = Math.max(0, Math.min(1, el.cropStartX||0));
+      var ce = Math.max(cs, Math.min(1, el.cropEndX||1));
+      var cx = Math.floor(vid.videoWidth * cs);
+      var cw = Math.max(1, Math.floor(vid.videoWidth * (ce-cs)));
+      ctx.drawImage(vid, cx, 0, cw, vid.videoHeight, x, y, w, h);
+      activeVids.push({ video:vid, ctx:ctx, cv:s.cv, key:key, x:x, y:y, w:w, h:h, cx:cx, cw:cw, vh:vid.videoHeight, tex:null });
+      startVidLoop();
+      doneOne();
+    }, function(){ doneOne(); });
+  });
+}
+
+// startVideoRenderLoop — identique Angular
+function startVidLoop() {
+  if(vidLoopId !== null) return;
+  function tick() {
+    activeVids.forEach(function(v) {
+      if(v.ctx && v.cv) {
+        v.ctx.drawImage(v.video, v.cx, 0, v.cw, v.vh, v.x, v.y, v.w, v.h);
+        updateScreenTexture(v.key, v.cv);
+      }
+    });
+    vidLoopId = activeVids.length ? requestAnimationFrame(tick) : null;
+  }
+  vidLoopId = requestAnimationFrame(tick);
+}
+function stopVidLoop() {
+  activeVids.forEach(function(v){ if(v.video){v.video.pause();v.video.currentTime=0;} });
+  activeVids = [];
+  if(vidLoopId !== null){ cancelAnimationFrame(vidLoopId); vidLoopId=null; }
+}
+
+// ═══════════════════════════════════════════════════════════
+// DÉTECTION TYPE — identique Angular
+// ═══════════════════════════════════════════════════════════
+function isImageEl(e){ return (e.type==='image'||e.mediaType==='image')||!!e.image_filename||/\.(png|jpg|jpeg|gif|webp)$/i.test(e.content||''); }
+function isVideoEl(e){ return (e.type==='video'||e.mediaType==='video')||!!e.video_url||/\.(mp4|webm|ogg)$/i.test(e.content||''); }
+function isTextEl(e) { return !!e.content && !e.file && !isImageEl(e) && !isVideoEl(e); }
+
+// ═══════════════════════════════════════════════════════════
+// URLS — identique resolveImageCandidates Angular
+// ═══════════════════════════════════════════════════════════
+function resolveImageCandidates(el) {
+  var r = (el.image_filename||el.content||'').trim(); if(!r) return [];
+  var res=[], pu=function(v){if(v&&res.indexOf(v)<0)res.push(v);};
+  if(/^(https?:)?\/\//i.test(r)){pu(r);return res;}
+  if(r.startsWith('/assets/')){pu(r);return res;}
+  if(r.startsWith('assets/')){pu('/'+r);return res;}
+  if(r.indexOf('/')<0&&r.indexOf('\\')<0) pu('/assets/immersive-demo/'+r);
+  pu('http://localhost:8000/api/uploads/images/'+r);
+  return res;
+}
+function resolveVideoUrl(el) {
+  var r=(el.video_url||el.content||'').trim(); if(!r) return '';
+  if(/^(https?:)?\/\//i.test(r)||r.startsWith('/assets/')) return r;
+  if(r.startsWith('assets/')) return '/'+r;
+  return r;
+}
+function resolveUrl(r) {
+  if(!r) return '';
+  if(/^(https?:)?\/\//i.test(r)||r.startsWith('/assets/')) return r;
+  if(r.startsWith('assets/')) return '/'+r;
+  return r;
+}
+
+// ═══════════════════════════════════════════════════════════
+// MEDIA LOADING
+// ═══════════════════════════════════════════════════════════
+function loadImgFallback(cands, cb) {
+  var i=0;
+  function t(){
+    if(i>=cands.length){cb(null);return;}
+    var url=cands[i++]; if(imgCache[url]){cb(imgCache[url]);return;}
+    var img=new Image(); img.crossOrigin='anonymous';
+    img.onload=function(){imgCache[url]=img;cb(img);}; img.onerror=t; img.src=url;
+  } t();
+}
+function getOrCreateVideo(url, cb, er) {
+  if(vidCache[url]&&vidCache[url].readyState>=1){vidCache[url].play().catch(function(){});cb(vidCache[url]);return;}
+  var v=document.createElement('video');
+  v.src=url;v.crossOrigin='anonymous';v.preload='auto';v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;
+  vidCache[url]=v;
+  v.onloadeddata=function(){v.currentTime=0;v.play().catch(function(){});cb(v);};
+  v.onerror=er||function(){}; v.load();
+}
+
+// ═══════════════════════════════════════════════════════════
+// NORMALISATION JSON — identique normalizeSlide/Screen/Element
+// ═══════════════════════════════════════════════════════════
+function cl(v,fb,mn,mx){var n=Number(v);return isNaN(n)?fb:Math.max(mn,Math.min(mx,n));}
+function normEl(e,i){
+  var t=(e.type||e.mediaType||'').toLowerCase();
+  if(['image','video','text','shape'].indexOf(t)<0)t='text';
+  return{id:Number(e.id||i+1),order:Number(e.order||i+1),type:t,mediaType:t,
+    content:e.content||'',file:e.file||'',image_filename:e.image_filename||'',video_url:e.video_url||'',
+    positionX:cl(e.positionX,0,-0.5,1.5),positionY:cl(e.positionY,0,-0.5,1.5),
+    width:cl(e.width,.2,.01,2),height:cl(e.height,.1,.01,2),
+    font_family:e.font_family||'Arial',font_size:cl(e.font_size,16,8,256),
+    bold:!!e.bold,italic:!!e.italic,underline:!!e.underline,strikethrough:!!e.strikethrough,
+    font_color:e.font_color||'#ffffff',fill_color:e.fill_color||'',
+    name:e.name||'',outline:e.outline||'#ffffff',
+    cropStartX:cl(e.cropStartX,0,0,1),cropEndX:cl(e.cropEndX,1,0,1)};
+}
+function normSc(s){
+  var els=Array.isArray(s&&s.elements)?s.elements:[];
+  return{elements:els.map(normEl),backgroundColor:(s&&s.backgroundColor)||'#111133'};
+}
+function normSl(s,i){
+  return{id:Number(s.id||i+1),order:Number(s.order||i+1),
+    title:s.title||'',theme:s.theme||s.title||'',axis:s.axis||s.pedagogical_axis||'',
+    screens:{left:normSc(s.screens&&s.screens.left),center:normSc(s.screens&&s.screens.center),right:normSc(s.screens&&s.screens.right)}};
+}
+
+// ═══════════════════════════════════════════════════════════
+// extractFullScreenVideoUrls — identique Angular component
+// ═══════════════════════════════════════════════════════════
+function extractVideoUrls(slide) {
+  var keys=['left','center','right'], urls={};
+  for(var ki=0;ki<keys.length;ki++){
+    var k=keys[ki], els=(slide.screens[k]&&slide.screens[k].elements)||[], vid=null;
+    for(var ei=0;ei<els.length;ei++){
+      var el=els[ei], kind=(el.type||el.mediaType||'').toLowerCase();
+      if(!!(el.video_url||el.content)&&(kind==='video'||/\.(mp4|webm|ogg)$/i.test(el.video_url||el.content||''))){vid=el;break;}
+    }
+    if(!vid) return null;
+    var u=(vid.video_url||vid.content||'').trim(); if(!u) return null;
+    urls[k]=u;
+  }
+  return urls;
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function renderSlide() {
+  if(!slides.length) return;
+  var sl = slides[idx];
+
+  document.getElementById('t1').textContent  = sl.theme||sl.title||'';
+  document.getElementById('t2').textContent  = sl.axis||'';
+  document.getElementById('cnt').textContent = String(idx+1).padStart(2,'0')+'/'+String(slides.length).padStart(2,'0');
+  updateDots();
+
+  // renderCurrentSlide — identique Angular component
+  var vurls = extractVideoUrls(sl);
+  if(vurls) {
+    stopVidLoop(); clearVideoTextures();
+    applyVideoTextures(vurls); return;
+  }
+  stopVidLoop(); clearVideoTextures();
+  ['left','center','right'].forEach(function(k){ paintScreen(k, sl.screens[k]); });
+}
+
+function goTo(i){ if(!slides.length)return; idx=((i%slides.length)+slides.length)%slides.length; renderSlide(); }
+function nextSlide(){ goTo(idx+1); }
+function prevSlide(){ goTo(idx-1); }
+
+function updateDots() {
+  var c=document.getElementById('dots'); c.innerHTML='';
+  slides.forEach(function(_,j){
+    var d=document.createElement('div'); d.className='d'+(j===idx?' on':'');
+    (function(j){d.onclick=function(){goTo(j);};})(j);
+    c.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// CHARGEMENT JSON
+// ═══════════════════════════════════════════════════════════
+function readFile(f){ if(!f)return; var r=new FileReader(); r.onload=function(e){loadJSON(e.target.result);}; r.readAsText(f); }
+function loadJSON(data){
+  try{
+    var p=JSON.parse(data), raw=p.immerslides||[];
+    if(!raw.length){alert('Aucun ImmerSlide.');return;}
+    slides=raw.map(normSl);
+    document.getElementById('up').style.display='none';
+    document.getElementById('hud').style.display='flex';
+    document.getElementById('ld').style.display='flex';
+    setTimeout(function(){goTo(0);document.getElementById('ld').style.display='none';},300);
+  }catch(e){alert('JSON invalide: '+e.message);}
+}
+
+// ═══════════════════════════════════════════════════════════
+// DÉMO
+// ═══════════════════════════════════════════════════════════
+function loadDemo(){
+  loadJSON(JSON.stringify({"immerslides":[
+    {"id":1,"order":1,"title":"Thermo","theme":"1er Principe : dU = Q - W","axis":"Conservation de l energie","screens":{
+      "left":{"backgroundColor":"#140c04","elements":[
+        {"id":1,"type":"text","order":1,"content":"1er\nPRINCIPE","positionX":0.08,"positionY":0.15,"width":0.84,"height":0.30,"font_size":30,"bold":true,"font_color":"#ff8c00"},
+        {"id":2,"type":"text","order":2,"content":"Conservation\nde l energie","positionX":0.08,"positionY":0.55,"width":0.84,"height":0.20,"font_size":14,"font_color":"#664422"}
+      ]},
+      "center":{"backgroundColor":"#0d0800","elements":[
+        {"id":3,"type":"text","order":1,"content":"dU = delta Q - delta W","positionX":0.06,"positionY":0.06,"width":0.88,"height":0.10,"font_size":28,"bold":true,"font_color":"#ff8c00","font_family":"Courier New"},
+        {"id":4,"type":"text","order":2,"content":"dU : variation energie interne\ndelta Q : chaleur recue\ndelta W : travail fourni\n\nIsochore (V=cte) : dU = Q\nIsobare  (P=cte) : dH = Q\nIsotherme(T=cte) : Q  = W\n\nRelation de Mayer :\nCp - Cv = R = 8.314 J/mol.K\n\ngamma = Cp/Cv\nGaz diatomique  : gamma = 1.4\nGaz monoatomique: gamma = 1.67","positionX":0.06,"positionY":0.22,"width":0.88,"height":0.72,"font_size":16,"font_color":"#ffe0c0","font_family":"Courier New"}
+      ]},
+      "right":{"backgroundColor":"#140c04","elements":[
+        {"id":5,"type":"text","order":1,"content":"Capacites calorifiques","positionX":0.08,"positionY":0.08,"width":0.84,"height":0.10,"font_size":14,"bold":true,"font_color":"#ff6600"},
+        {"id":6,"type":"text","order":2,"content":"Cv = (dU/dT)v\nCp = (dH/dT)p\n\nGaz diatomique :\n  Cv = 20.8 J/mol.K\n  Cp = 29.1 J/mol.K\n\nAdiabatique reversible :\n  P.V^g = cte\n  T.V^(g-1) = cte\n  T^g.P^(1-g) = cte","positionX":0.08,"positionY":0.24,"width":0.84,"height":0.68,"font_size":13,"font_color":"#c08060","font_family":"Courier New"}
+      ]}
+    }},
+    {"id":2,"order":2,"title":"Carnot","theme":"Cycle de Carnot — eta = 1 - Tf/Tc","axis":"Rendement maximum theorique","screens":{
+      "left":{"backgroundColor":"#0a1a0a","elements":[
+        {"id":7,"type":"text","order":1,"content":"CYCLE\nCARNOT","positionX":0.08,"positionY":0.15,"width":0.84,"height":0.30,"font_size":30,"bold":true,"font_color":"#00c864"},
+        {"id":8,"type":"text","order":2,"content":"4 transformations\nreversibles","positionX":0.08,"positionY":0.55,"width":0.84,"height":0.20,"font_size":14,"font_color":"#204020"}
+      ]},
+      "center":{"backgroundColor":"#060d06","elements":[
+        {"id":9,"type":"text","order":1,"content":"eta = 1 - T_froide / T_chaude","positionX":0.06,"positionY":0.06,"width":0.88,"height":0.10,"font_size":24,"bold":true,"font_color":"#00c864","font_family":"Courier New"},
+        {"id":10,"type":"text","order":2,"content":"1. Detente isotherme (Tc)\n   Absorption Q1\n\n2. Detente adiabatique\n   T : Tc -> Tf\n\n3. Compression isotherme (Tf)\n   Rejet Q2\n\n4. Compression adiabatique\n   T : Tf -> Tc\n\nEx: Tc=600K  Tf=300K\neta = 1 - 300/600 = 50%","positionX":0.06,"positionY":0.22,"width":0.88,"height":0.72,"font_size":16,"font_color":"#c0f0c0","font_family":"Courier New"}
+      ]},
+      "right":{"backgroundColor":"#0a1a0a","elements":[
+        {"id":11,"type":"text","order":1,"content":"Cycles reels","positionX":0.08,"positionY":0.08,"width":0.84,"height":0.10,"font_size":14,"bold":true,"font_color":"#00c864"},
+        {"id":12,"type":"text","order":2,"content":"Rankine (vapeur) :\n  eta ~ 30-45%\n\nBrayton (turbine gaz) :\n  eta ~ 25-40%\n\nOtto (essence) :\n  eta = 1 - 1/r^(g-1)\n  eta ~ 25-35%\n\nDiesel :\n  eta ~ 35-45%","positionX":0.08,"positionY":0.24,"width":0.84,"height":0.68,"font_size":14,"font_color":"#90d090","font_family":"Courier New"}
+      ]}
+    }},
+    {"id":3,"order":3,"title":"Gaz parfait","theme":"Equation d etat PV = nRT","axis":"Transformations et calculs","screens":{
+      "left":{"backgroundColor":"#1a1208","elements":[
+        {"id":13,"type":"text","order":1,"content":"GAZ\nPARFAIT","positionX":0.08,"positionY":0.15,"width":0.84,"height":0.30,"font_size":30,"bold":true,"font_color":"#ffc040"},
+        {"id":14,"type":"text","order":2,"content":"Modele ideal","positionX":0.08,"positionY":0.55,"width":0.84,"height":0.12,"font_size":14,"font_color":"#604020"}
+      ]},
+      "center":{"backgroundColor":"#0d0a04","elements":[
+        {"id":15,"type":"text","order":1,"content":"P . V = n . R . T","positionX":0.06,"positionY":0.06,"width":0.88,"height":0.10,"font_size":36,"bold":true,"font_color":"#ffc040","font_family":"Courier New"},
+        {"id":16,"type":"text","order":2,"content":"P : pression (Pa)\nV : volume (m3)\nn : quantite (mol)\nR = 8.314 J/mol.K\nT : temperature (K)\n\nIsotherme : P1.V1 = P2.V2\nIsobare   : V1/T1 = V2/T2\nIsochore  : P1/T1 = P2/T2\n\nAdiabatique reversible :\n  P.V^g = cte\n  T.V^(g-1) = cte","positionX":0.06,"positionY":0.22,"width":0.88,"height":0.72,"font_size":16,"font_color":"#ffe0a0","font_family":"Courier New"}
+      ]},
+      "right":{"backgroundColor":"#1a1208","elements":[
+        {"id":17,"type":"text","order":1,"content":"Calcul numerique","positionX":0.08,"positionY":0.08,"width":0.84,"height":0.10,"font_size":14,"bold":true,"font_color":"#ffa020"},
+        {"id":18,"type":"text","order":2,"content":"Air (diatomique) :\n  g = 1.4\n  R = 287 J/kg.K\n\nCompression adiabatique :\n  P1=1bar  T1=300K\n  r = V1/V2 = 10\n\n  T2 = T1 x r^(g-1)\n     = 300 x 10^0.4\n     = 753 K\n\n  P2 = P1 x r^g\n     = 25.1 bar","positionX":0.08,"positionY":0.24,"width":0.84,"height":0.68,"font_size":13,"font_color":"#d0a060","font_family":"Courier New"}
+      ]}
+    }}
+  ]}));
+}
+
+// ═══════════════════════════════════════════════════════════
+// UTILITAIRES
+// ═══════════════════════════════════════════════════════════
+function wrapText(ctx, text, x, y, mw, lh) {
+  text.split('\n').forEach(function(line) {
+    if(!line.trim()){ y += lh * 0.5; return; }
+    var words=line.split(' '), cur='';
+    words.forEach(function(w){
+      var t=cur?cur+' '+w:w;
+      if(ctx.measureText(t).width>mw&&cur){ctx.fillText(cur,x,y);y+=lh;cur=w;}else cur=t;
+    });
+    if(cur){ctx.fillText(cur,x,y);y+=lh;}
+  });
+}
+function fixColor(h) {
+  if(!h||h==='#000'||h==='#000000') return '#ffffff';
+  var s=h.replace('#',''); if(s.length!==6) return '#ffffff';
+  var r=parseInt(s.slice(0,2),16),g=parseInt(s.slice(2,4),16),b=parseInt(s.slice(4,6),16);
+  return(r*299+g*587+b*114)/1000<40?'#ffffff':h;
+}
+
+// ═══════════════════════════════════════════════════════════
+// START
+// ═══════════════════════════════════════════════════════════
+initScene();
+
+
+// ═══════════════════════════════════════════════════════════
+// VIDEO MODE — variables globales déclarées ici
+// ═══════════════════════════════════════════════════════════
+var vidFiles = { left:null, center:null, right:null };
+var vidEls   = { left:null, center:null, right:null };
+var vidMode  = false;
+var vidTimer = null;
+
+// ═══════════════════════════════════════════════════════════
+// ONGLETS
+// ═══════════════════════════════════════════════════════════
+function switchTab(t) {
+  document.getElementById('pane-json').style.display  = t==='json'  ? 'block' : 'none';
+  document.getElementById('pane-video').style.display = t==='video' ? 'block' : 'none';
+  var tabs = document.querySelectorAll('.tab');
+  tabs[0].classList.toggle('on', t==='json');
+  tabs[1].classList.toggle('on', t==='video');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SETUP — appelé après chargement DOM
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('load', function() {
+
+  // Zoom close
+  var bcz = document.getElementById('btn-close-zoom');
+  if(bcz) bcz.addEventListener('click', closeZoom);
+
+  // Onglets
+  document.getElementById('tab-json').addEventListener('click', function(){ switchTab('json'); });
+  document.getElementById('tab-video').addEventListener('click', function(){ switchTab('video'); });
+
+  // Drop zone JSON
+  var dzj = document.getElementById('dz-json');
+  var fij = document.createElement('input');
+  fij.type='file'; fij.accept='.json'; fij.style.display='none';
+  document.body.appendChild(fij);
+
+  dzj.addEventListener('click', function(){ fij.click(); });
+  fij.addEventListener('change', function(e){
+    var f = e.target.files[0]; if(f) readFile(f);
+  });
+  dzj.addEventListener('dragover',  function(e){ e.preventDefault(); dzj.classList.add('ov'); });
+  dzj.addEventListener('dragleave', function(){ dzj.classList.remove('ov'); });
+  dzj.addEventListener('drop', function(e){
+    e.preventDefault(); dzj.classList.remove('ov');
+    var f = e.dataTransfer.files[0]; if(f) readFile(f);
+  });
+
+  // Drag drop global JSON
+  document.addEventListener('dragover', function(e){ e.preventDefault(); });
+  document.addEventListener('drop', function(e){
+    e.preventDefault();
+    var f = e.dataTransfer.files[0];
+    if(f && f.name.endsWith('.json')) readFile(f);
+  });
+
+  // Boutons zone video
+  document.getElementById('vz-left').addEventListener('click',   function(){ pickVid('left');   });
+  document.getElementById('vz-center').addEventListener('click', function(){ pickVid('center'); });
+  document.getElementById('vz-right').addEventListener('click',  function(){ pickVid('right');  });
+
+  // Bouton lancer
+  document.getElementById('btn-play-vids').addEventListener('click', function(){
+    if(!this.disabled) launchVideos();
+  });
+
+  // Controles video
+  document.getElementById('btn-playpause').addEventListener('click', toggleVidPlay);
+  document.getElementById('vprog').addEventListener('input', function(){ seekVid(this.value); });
+  document.getElementById('vvol').addEventListener('input',  function(){ setVidVol(this.value); });
+  document.getElementById('btn-stop').addEventListener('click', stopVideos);
+});
+
+// ═══════════════════════════════════════════════════════════
+// PICK VIDEO
+// ═══════════════════════════════════════════════════════════
+function pickVid(key) {
+  var fi = document.createElement('input');
+  fi.type = 'file';
+  fi.accept = 'video/mp4,video/webm,video/*';
+  document.body.appendChild(fi);
+  fi.addEventListener('change', function(){
+    var f = fi.files[0];
+    if(f) {
+      vidFiles[key] = f;
+      document.getElementById('vn-'+key).textContent = f.name;
+      document.getElementById('vz-'+key).classList.add('ok');
+      // Activer bouton si les 3 sont prêts
+      if(vidFiles.left && vidFiles.center && vidFiles.right) {
+        document.getElementById('btn-play-vids').disabled = false;
+        document.getElementById('btn-play-vids').textContent = '\u25B6 Lancer les 3 videos';
+      }
+    }
+    document.body.removeChild(fi);
+  });
+  fi.click();
+}
+
+// ═══════════════════════════════════════════════════════════
+// LANCER LES 3 VIDÉOS
+// ═══════════════════════════════════════════════════════════
+function launchVideos() {
+  if(!vidFiles.left || !vidFiles.center || !vidFiles.right) return;
+
+  var btn = document.getElementById('btn-play-vids');
+  btn.disabled = true;
+  btn.textContent = 'Chargement...';
+  document.getElementById('ld').style.display = 'flex';
+
+  var keys = ['left','center','right'];
+  var loaded = 0;
+
+  keys.forEach(function(k) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var v = document.createElement('video');
+      v.src         = e.target.result; // data:video/mp4;base64,...
+      v.muted       = (k !== 'center');
+      v.loop        = true;
+      v.playsInline = true;
+      v.preload     = 'auto';
+      v.volume      = 0.8;
+      vidEls[k] = v;
+
+      var tex = new THREE.VideoTexture(v);
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+
+      var mat = SCREENS[k].mesh.material;
+      if(mat.map) mat.map.dispose();
+      mat.map = tex;
+      mat.color.setHex(0xffffff);
+      mat.needsUpdate = true;
+
+      v.addEventListener('loadedmetadata', function() {
+        loaded++;
+        if(loaded === 3) {
+          // Tout chargé — synchroniser et démarrer
+          document.getElementById('ld').style.display  = 'none';
+          document.getElementById('up').style.display  = 'none';
+          document.getElementById('hud').style.display = 'flex';
+          document.getElementById('vid-bar').classList.add('on');
+          vidMode = true;
+
+          keys.forEach(function(k2){ vidEls[k2].currentTime = 0; });
+          keys.forEach(function(k2){ vidEls[k2].play().catch(function(){}); });
+
+          document.getElementById('btn-playpause').textContent = '\u23F8';
+          document.getElementById('t1').textContent = 'Video immersive panoramique';
+          document.getElementById('t2').textContent = '3 ecrans synchronises';
+          document.getElementById('cnt').textContent = '';
+          startProgressBar();
+        }
+      });
+
+      v.addEventListener('error', function() {
+        document.getElementById('ld').style.display = 'none';
+        alert('Erreur video ' + k + ' — format non supporte ?');
+        btn.disabled = false;
+        btn.textContent = '\u25B6 Lancer les 3 videos';
+      });
+
+      v.load();
+    };
+    reader.readAsDataURL(vidFiles[k]);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// CONTROLES
+// ═══════════════════════════════════════════════════════════
+function toggleVidPlay() {
+  if(!vidEls.center) return;
+  var paused = vidEls.center.paused;
+  ['left','center','right'].forEach(function(k){
+    paused ? vidEls[k].play().catch(function(){}) : vidEls[k].pause();
+  });
+  document.getElementById('btn-playpause').textContent = paused ? '\u23F8' : '\u25B6';
+}
+
+function seekVid(val) {
+  if(!vidEls.center || !vidEls.center.duration) return;
+  var t = (val/100) * vidEls.center.duration;
+  ['left','center','right'].forEach(function(k){ vidEls[k].currentTime = t; });
+}
+
+function setVidVol(val) {
+  if(vidEls.center) vidEls.center.volume = val/100;
+}
+
+function startProgressBar() {
+  if(vidTimer) clearInterval(vidTimer);
+  vidTimer = setInterval(function() {
+    var v = vidEls.center;
+    if(!v || !v.duration) return;
+    var pct = (v.currentTime / v.duration) * 100;
+    document.getElementById('vprog').value = pct;
+    document.getElementById('vtime').textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration);
+  }, 300);
+}
+
+function fmt(s) {
+  if(!s||isNaN(s)) return '0:00';
+  var m=Math.floor(s/60), sec=Math.floor(s%60);
+  return m+':'+(sec<10?'0':'')+sec;
+}
+
+function stopVideos() {
+  if(vidTimer){ clearInterval(vidTimer); vidTimer=null; }
+  ['left','center','right'].forEach(function(k){
+    if(vidEls[k]){ vidEls[k].pause(); vidEls[k].src=''; vidEls[k]=null; }
+    vidFiles[k] = null;
+    document.getElementById('vz-'+k).classList.remove('ok');
+    document.getElementById('vn-'+k).textContent = k+'.mp4';
+  });
+  var btn = document.getElementById('btn-play-vids');
+  btn.disabled = true;
+  btn.textContent = '\u25B6 Lancer les 3 videos';
+  document.getElementById('vid-bar').classList.remove('on');
+  document.getElementById('up').style.display = 'flex';
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('cnt').textContent = '';
+  vidMode = false;
+  ['left','center','right'].forEach(function(k){
+    var mat = SCREENS[k].mesh.material;
+    if(mat.map){ mat.map.dispose(); mat.map=null; mat.needsUpdate=true; }
+    var ctx=SCREENS[k].ctx, W=CSIZES[k].W, H=CSIZES[k].H;
+    ctx.fillStyle='#111133'; ctx.fillRect(0,0,W,H);
+  });
+  switchTab('video');
+}
+
+</script>
+</body>
+</html>

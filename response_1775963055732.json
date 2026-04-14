@@ -1,0 +1,349 @@
+{
+  "success": true,
+  "message": "Pipeline termine en 44.65s",
+  "immerslide_json": {
+    "schemaVersion": "immersive-slides.v3-generated",
+    "course_title": "Internet des Objets (IoT) : Architecture, Capteurs et Applications Intelligentes",
+    "audio_narration_local": "",
+    "immerslides": [
+      {
+        "id": 1,
+        "order": 1,
+        "title": "Introduction à l'Internet des Objets",
+        "theme": "Fondements de l'IoT",
+        "axis": "Comprendre les bases et enjeux de l'IoT",
+        "screens": {
+          "left": {
+            "backgroundColor": "#e6f2ff",
+            "elements": [
+              {
+                "type": "icon",
+                "src": "sensor.svg",
+                "label": "Capteurs",
+                "id": 1000,
+                "order": 1
+              },
+              {
+                "type": "icon",
+                "src": "network.svg",
+                "label": "Réseaux",
+                "id": 1001,
+                "order": 1
+              }
+            ]
+          },
+          "center": {
+            "backgroundColor": "#ffffff",
+            "elements": [
+              {
+                "id": 100,
+                "type": "image",
+                "order": 1,
+                "image_filename": "http://localhost:8000/static/images/img_e9beec63.png",
+                "positionX": 0,
+                "positionY": 0,
+                "width": 1,
+                "height": 1
+              },
+              {
+                "type": "image",
+                "src": "smart_city.png",
+                "label": "Ville connectée",
+                "id": 1003,
+                "order": 1
+              }
+            ]
+          },
+          "right": {
+            "backgroundColor": "#f0f8ff",
+            "elements": [
+              {
+                "type": "icon",
+                "src": "cloud.svg",
+                "label": "Cloud",
+                "id": 1004,
+                "order": 1
+              },
+              {
+                "type": "icon",
+                "src": "edge.svg",
+                "label": "Edge Computing",
+                "id": 1005,
+                "order": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": 2,
+        "order": 2,
+        "title": "Architecture d’un système IoT",
+        "theme": "Composants et couches",
+        "axis": "Découper et comprendre les niveaux de l'IoT",
+        "screens": {
+          "left": {
+            "backgroundColor": "#f8fafc",
+            "elements": [
+              {
+                "type": "text",
+                "content": "Couches : Perception, Réseau, Traitement, Application",
+                "id": 1006,
+                "order": 1
+              }
+            ]
+          },
+          "center": {
+            "backgroundColor": "#ffffff",
+            "elements": [
+              {
+                "id": 200,
+                "type": "image",
+                "order": 1,
+                "image_filename": "http://localhost:8000/static/images/img_ba5b841e.png",
+                "positionX": 0,
+                "positionY": 0,
+                "width": 1,
+                "height": 1
+              },
+              {
+                "type": "diagram",
+                "src": "iot_layers.png",
+                "label": "Architecture en couches",
+                "id": 1008,
+                "order": 1
+              }
+            ]
+          },
+          "right": {
+            "backgroundColor": "#e3f1f8",
+            "elements": [
+              {
+                "type": "icon",
+                "src": "arrow.svg",
+                "label": "Flux de données",
+                "id": 1009,
+                "order": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": 3,
+        "order": 3,
+        "title": "Capteurs et objets connectés",
+        "theme": "Technologie des capteurs",
+        "axis": "Explorer les capteurs, fonctions et exemples",
+        "screens": {
+          "left": {
+            "backgroundColor": "#f6fff6",
+            "elements": [
+              {
+                "type": "icon",
+                "src": "temp_sensor.svg",
+                "label": "Température",
+                "id": 1010,
+                "order": 1
+              },
+              {
+                "type": "icon",
+                "src": "light_sensor.svg",
+                "label": "Lumière",
+                "id": 1011,
+                "order": 1
+              }
+            ]
+          },
+          "center": {
+            "backgroundColor": "#ffffff",
+            "elements": [
+              {
+                "id": 300,
+                "type": "image",
+                "order": 1,
+                "image_filename": "http://localhost:8000/static/images/img_633e90b8.png",
+                "positionX": 0,
+                "positionY": 0,
+                "width": 1,
+                "height": 1
+              },
+              {
+                "type": "image",
+                "src": "iot_board.png",
+                "label": "Carte IoT",
+                "id": 1013,
+                "order": 1
+              }
+            ]
+          },
+          "right": {
+            "backgroundColor": "#f6faff",
+            "elements": [
+              {
+                "type": "icon",
+                "src": "motion_sensor.svg",
+                "label": "Mouvement",
+                "id": 1014,
+                "order": 1
+              },
+              {
+                "type": "icon",
+                "src": "pressure_sensor.svg",
+                "label": "Pression",
+                "id": 1015,
+                "order": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": 4,
+        "order": 4,
+        "title": "Communication et réseaux IoT",
+        "theme": "Réseaux et protocoles",
+        "axis": "Découvrir les technologies réseau adaptées à l’IoT",
+        "screens": {
+          "left": {
+            "backgroundColor": "#fcf3e8",
+            "elements": [
+              {
+                "type": "icon",
+                "src": "wifi.svg",
+                "label": "Wi-Fi",
+                "id": 1016,
+                "order": 1
+              },
+              {
+                "type": "icon",
+                "src": "zigbee.svg",
+                "label": "Zigbee",
+                "id": 1017,
+                "order": 1
+              }
+            ]
+          },
+          "center": {
+            "backgroundColor": "#ffffff",
+            "elements": [
+              {
+                "id": 400,
+                "type": "image",
+                "order": 1,
+                "image_filename": "http://localhost:8000/static/images/img_11bf341c.png",
+                "positionX": 0,
+                "positionY": 0,
+                "width": 1,
+                "height": 1
+              },
+              {
+                "type": "image",
+                "src": "iot_networks.png",
+                "label": "Réseaux IoT",
+                "id": 1019,
+                "order": 1
+              }
+            ]
+          },
+          "right": {
+            "backgroundColor": "#f0f8ff",
+            "elements": [
+              {
+                "type": "icon",
+                "src": "bluetooth.svg",
+                "label": "Bluetooth",
+                "id": 1020,
+                "order": 1
+              },
+              {
+                "type": "icon",
+                "src": "lora.svg",
+                "label": "LoRa",
+                "id": 1021,
+                "order": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": 5,
+        "order": 5,
+        "title": "Cloud, Edge Computing et Applications Intelligentes",
+        "theme": "Traitement et valorisation des données",
+        "axis": "Expliquer la gestion des données IoT et les usages intelligents",
+        "screens": {
+          "left": {
+            "backgroundColor": "#f3f1fc",
+            "elements": [
+              {
+                "type": "icon",
+                "src": "cloud.svg",
+                "label": "Cloud",
+                "id": 1022,
+                "order": 1
+              },
+              {
+                "type": "icon",
+                "src": "edge.svg",
+                "label": "Edge Computing",
+                "id": 1023,
+                "order": 1
+              }
+            ]
+          },
+          "center": {
+            "backgroundColor": "#ffffff",
+            "elements": [
+              {
+                "id": 500,
+                "type": "image",
+                "order": 1,
+                "image_filename": "http://localhost:8000/static/images/img_b985ab00.png",
+                "positionX": 0,
+                "positionY": 0,
+                "width": 1,
+                "height": 1
+              },
+              {
+                "type": "image",
+                "src": "smart_apps.png",
+                "label": "Applications intelligentes",
+                "id": 1025,
+                "order": 1
+              }
+            ]
+          },
+          "right": {
+            "backgroundColor": "#f1fcf6",
+            "elements": [
+              {
+                "type": "icon",
+                "src": "smart_home.svg",
+                "label": "Domotique",
+                "id": 1026,
+                "order": 1
+              },
+              {
+                "type": "icon",
+                "src": "predictive_maintenance.svg",
+                "label": "Maintenance prédictive",
+                "id": 1027,
+                "order": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "medias_generes": {
+    "1": "http://localhost:8000/static/images/img_e9beec63.png",
+    "2": "http://localhost:8000/static/images/img_ba5b841e.png",
+    "3": "http://localhost:8000/static/images/img_633e90b8.png",
+    "4": "http://localhost:8000/static/images/img_11bf341c.png",
+    "5": "http://localhost:8000/static/images/img_b985ab00.png"
+  },
+  "duree_generation_secondes": 44.65
+}
