@@ -16,8 +16,28 @@ async def run_full_pipeline(request):
 
 async def _generate_script(request):
     mots = ", ".join(request.mots_cles) if request.mots_cles else "Aucun"
-    prompt = f'''Cours immersif: {request.titre} | Domaine: {request.domaine or "Ingenierie"} | Niveau: {request.niveau} | Langue: {request.langue} | Slides: {request.nb_slides} | Mots-cles: {mots}
-Retourne JSON: {{"course_title":"...","immerslides":[{{"id":1,"order":1,"title":"...","theme":"...","axis":"...","dalle_prompt":"...","narration":"...","screens":{{"left":{{"backgroundColor":"#hex","elements":[]}},"center":{{"backgroundColor":"#hex","elements":[]}},"right":{{"backgroundColor":"#hex","elements":[]}}}}}}]}}'''
+
+    json_schema = '{"course_title":"...","immerslides":[{"id":1,"order":1,"title":"...","theme":"...","axis":"...","dalle_prompt":"...","narration":"...","screens":{"left":{"backgroundColor":"#hex","elements":[{"id":10,"type":"text","order":1,"content":"...","positionX":0.08,"positionY":0.10,"width":0.84,"height":0.25,"font_size":28,"font_color":"#hex","bold":true}]},"center":{"backgroundColor":"#hex","elements":[]},"right":{"backgroundColor":"#hex","elements":[]}}}]}'
+
+    prompt = (
+        f"Tu generes un cours immersif 3 ecrans (LEFT, CENTER, RIGHT).\n\n"
+        f"Cours: {request.titre} | Domaine: {request.domaine or 'Ingenierie'} | Niveau: {request.niveau} | Langue: {request.langue} | Slides: {request.nb_slides} | Mots-cles: {mots}\n\n"
+        "REGLES STRICTES pour les elements :\n"
+        "- type TOUJOURS \"text\" (jamais icon, diagram, shape, image)\n"
+        "- Champs OBLIGATOIRES : id, type, order, content, positionX, positionY, width, height, font_size, font_color, bold\n"
+        "- positionX/positionY : float entre 0.0 et 0.9\n"
+        "- width : float entre 0.3 et 0.95\n"
+        "- height : float entre 0.1 et 0.9\n"
+        "- font_size : entier entre 12 et 48\n"
+        "- font_color : hex CONTRASTE au backgroundColor (fond clair -> couleur foncee, fond sombre -> couleur claire)\n"
+        "- bold : true ou false\n"
+        "- content : texte reel du cours, PAS de placeholder\n\n"
+        "LEFT (512x288) : titre de la notion + concept cle court (2-3 elements max)\n"
+        "CENTER (1024x576) : contenu principal detaille, formules, definitions (3-5 elements)\n"
+        "RIGHT (512x288) : exemples, applications, complements (2-3 elements)\n\n"
+        f"Retourne ce JSON (respecte exactement cette structure) :\n{json_schema}"
+    )
+
     r = await async_client.chat.completions.create(
         model=GPT_MODEL, messages=[{"role":"user","content":prompt}],
         temperature=0.7, max_tokens=8000, response_format={"type":"json_object"},
@@ -51,7 +71,16 @@ def _assemble(script, media_map):
         url = media_map.get(sid)
         if url:
             center = s.setdefault("screens",{}).setdefault("center",{})
-            center.setdefault("elements",[]).insert(0,{"id":sid*100,"type":"image","order":1,"image_filename":url,"positionX":0,"positionY":0,"width":1,"height":1})
+            center.setdefault("elements",[]).insert(0,{
+                "id": sid*100, "type":"image", "order":1,
+                "image_filename": url,
+                "positionX":0, "positionY":0, "width":1, "height":1
+            })
         slides.append({k:v for k,v in s.items() if k not in ("dalle_prompt","narration")})
     audio = media_map.get("audio") or {}
-    return {"schemaVersion":"immersive-slides.v3-generated","course_title":script.get("course_title",""),"audio_narration_local":audio.get("audio_url","") if isinstance(audio,dict) else "","immerslides":slides}
+    return {
+        "schemaVersion": "immersive-slides.v3-generated",
+        "course_title": script.get("course_title",""),
+        "audio_narration_local": audio.get("audio_url","") if isinstance(audio,dict) else "",
+        "immerslides": slides
+    }

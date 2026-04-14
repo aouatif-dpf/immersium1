@@ -65,6 +65,8 @@ async def generate_full(request: FullPipelineRequest):
         result = await run_full_pipeline(request)
         return FullPipelineResponse(success=True, message=f"Pipeline termine en {round(time.time()-t,2)}s", immerslide_json=result.get("immerslide_json"), medias_generes=result.get("medias"), duree_generation_secondes=round(time.time()-t,2))
     except Exception as e:
+        import traceback
+        traceback.print_exc() 
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/test-openai")
